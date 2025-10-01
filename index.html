@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍騰數學雲端教室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #2d3561 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 動態背景粒子效果 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 122, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(94, 92, 230, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(52, 199, 89, 0.1) 0%, transparent 50%);
+            animation: drift 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-5%, 5%) rotate(3deg); }
+            66% { transform: translate(5%, -5%) rotate(-3deg); }
+        }
+
+        /* 網格背景 */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            animation: fadeIn 1s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff 0%, #a8c0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 40px rgba(0, 122, 255, 0.3);
+            position: relative;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #007aff, transparent);
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.6);
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .list-item {
+            position: relative;
+            padding: 24px 28px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(60px) saturate(200%);
+            -webkit-backdrop-filter: blur(60px) saturate(200%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 2px 8px rgba(0, 122, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        /* 發光邊框效果 */
+        .list-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, 
+                rgba(0, 122, 255, 0.5), 
+                rgba(94, 92, 230, 0.5),
+                rgba(52, 199, 89, 0.3));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .list-item:hover::before {
+            opacity: 1;
+        }
+
+        /* 掃光效果 */
+        .list-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent
+            );
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+        
+        .list-item:hover::after {
+            left: 100%;
+        }
+
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 
+                0 16px 48px rgba(0, 0, 0, 0.4),
+                0 4px 16px rgba(0, 122, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+                0 0 60px rgba(0, 122, 255, 0.2);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+
+        .list-item:active {
+            transform: translateY(-2px) scale(0.99);
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.3),
+                0 2px 8px rgba(0, 122, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .list-item-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .list-item-title {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover .list-item-title {
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(0, 122, 255, 0.6);
+            transform: translateX(4px);
+        }
+
+        .list-item-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 122, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover .list-item-icon-wrapper {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: rgba(0, 122, 255, 0.4);
+            transform: translateX(4px) scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .list-item-icon {
+            width: 16px;
+            height: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover .list-item-icon {
+            filter: drop-shadow(0 0 4px rgba(0, 122, 255, 0.8));
+        }
+
+        /* 左側指示器 */
+        .list-item-indicator {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 0%;
+            background: linear-gradient(180deg, #007aff, #5e5ce6);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.6);
+            transition: height 0.4s ease;
+        }
+
+        .list-item:hover .list-item-indicator {
+            height: 70%;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 640px) {
+            body {
+                padding: 24px 16px;
+            }
+
+            h1 {
+                font-size: 32px;
+                margin-bottom: 32px;
+            }
+
+            .list-container {
+                gap: 12px;
+            }
+
+            .list-item {
+                padding: 20px 24px;
+            }
+
+            .list-item-title {
+                font-size: 17px;
+            }
+        }
+
+        /* 深色模式優化 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #000000 0%, #0a0e27 50%, #1a1f3a 100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>龍騰數學雲端教室</h1>
+        <div class="list-container">
+            <a href="https://sites.google.com/view/62001-111/%E8%AA%B2%E6%9C%AC%E8%A7%A3%E9%A1%8C%E5%BD%B1%E9%9F%B3" class="list-item" style="text-decoration: none;">
+                <div class="list-item-indicator"></div>
+                <div class="list-item-content">
+                    <span class="list-item-title">第一冊</span>
+                    <div class="list-item-icon-wrapper">
+                        <svg class="list-item-icon" fill="#007aff" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="https://sites.google.com/view/62003-111/%E8%AA%B2%E6%9C%AC%E8%A7%A3%E9%A1%8C%E5%BD%B1%E9%9F%B3" class="list-item" style="text-decoration: none;">
+                <div class="list-item-indicator"></div>
+                <div class="list-item-content">
+                    <span class="list-item-title">第3A冊</span>
+                    <div class="list-item-icon-wrapper">
+                        <svg class="list-item-icon" fill="#007aff" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="https://sites.google.com/view/62007-111/%E8%AA%B2%E6%9C%AC%E8%A7%A3%E9%A1%8C%E5%BD%B1%E9%9F%B3" class="list-item" style="text-decoration: none;">
+                <div class="list-item-indicator"></div>
+                <div class="list-item-content">
+                    <span class="list-item-title">第3B冊</span>
+                    <div class="list-item-icon-wrapper">
+                        <svg class="list-item-icon" fill="#007aff" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="https://sites.google.com/view/62005-112/%E9%A6%96%E9%A0%81" class="list-item" style="text-decoration: none;">
+                <div class="list-item-indicator"></div>
+                <div class="list-item-content">
+                    <span class="list-item-title">選修甲上冊</span>
+                    <div class="list-item-icon-wrapper">
+                        <svg class="list-item-icon" fill="#007aff" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="https://sites.google.com/view/62009-112/%E9%A6%96%E9%A0%81" class="list-item" style="text-decoration: none;">
+                <div class="list-item-indicator"></div>
+                <div class="list-item-content">
+                    <span class="list-item-title">選修乙上冊</span>
+                    <div class="list-item-icon-wrapper">
+                        <svg class="list-item-icon" fill="#007aff" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
